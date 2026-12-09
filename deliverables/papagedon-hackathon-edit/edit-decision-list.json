@@ -1,0 +1,317 @@
+[
+  {
+    "kind": "cold",
+    "source": null,
+    "at": 0,
+    "start": 0.0,
+    "end": 8.066666666666666,
+    "duration": 8.066667
+  },
+  {
+    "kind": "title",
+    "source": "B",
+    "at": 44,
+    "start": 8.066666666666666,
+    "end": 15.1,
+    "duration": 7.033333
+  },
+  {
+    "kind": "full",
+    "source": "C",
+    "at": 2,
+    "start": 15.1,
+    "end": 18.866666666666667,
+    "chapter": "01 / THE INTERFACE",
+    "headline": "THE LIVE VISUAL WORLD",
+    "sub": "papagedon.com/app \u00b7 recorded product demonstration",
+    "duration": 3.766667
+  },
+  {
+    "kind": "panel",
+    "source": "C",
+    "at": 7,
+    "start": 18.866666666666667,
+    "end": 23.033333333333335,
+    "headline": "THE DIRECTOR",
+    "sub": "Auto mode, manual override and the crowd-weight slider.",
+    "crop": [
+      28,
+      809,
+      402,
+      242
+    ],
+    "fixed_detail": "inspect-C-8.png",
+    "focus_box": [
+      1260,
+      395,
+      580,
+      350
+    ],
+    "detail_label": "AUTO / MANUAL",
+    "note": "Room-aware scene selection|Crowd weight \u03b1",
+    "duration": 4.166667
+  },
+  {
+    "kind": "panel",
+    "source": "B",
+    "at": 48,
+    "start": 23.033333333333335,
+    "end": 25.0,
+    "headline": "THE SHADER LIBRARY",
+    "sub": "2D, 3D, Batman and Trance families.",
+    "crop": [
+      1400,
+      352,
+      490,
+      635
+    ],
+    "focus_box": [
+      1302,
+      258,
+      520,
+      674
+    ],
+    "detail_label": "2D / 3D / BATMAN",
+    "duration": 1.966667
+  },
+  {
+    "kind": "panel",
+    "source": "C",
+    "at": 20,
+    "start": 25.0,
+    "end": 26.933333333333334,
+    "headline": "THE SHADER LIBRARY",
+    "sub": "Browse the available scenes while the world keeps moving.",
+    "crop": [
+      1400,
+      148,
+      480,
+      636
+    ],
+    "focus_box": [
+      1302,
+      258,
+      520,
+      689
+    ],
+    "detail_label": "TRANCE / SCENE CONTROLS",
+    "duration": 1.933333
+  },
+  {
+    "kind": "panel",
+    "source": "B",
+    "at": 178,
+    "start": 26.933333333333334,
+    "end": 31.0,
+    "headline": "CAMERA ON. TRACK LOADED.",
+    "sub": "Your live camera and Gravity feed the experience.",
+    "crop": [
+      28,
+      775,
+      402,
+      274
+    ],
+    "focus_box": [
+      1260,
+      366,
+      580,
+      395
+    ],
+    "detail_label": "INPUTS / CAMERA + AUDIO",
+    "note": "Camera preview enabled|Music track selected",
+    "duration": 4.066667
+  },
+  {
+    "kind": "panel",
+    "source": "B",
+    "at": 182,
+    "start": 31.0,
+    "end": 34.86666666666667,
+    "headline": "ROOM READ",
+    "sub": "Motion, density, crowd, vision, audio and fused room energy.",
+    "crop": [
+      1400,
+      701,
+      490,
+      350
+    ],
+    "focus_box": [
+      1260,
+      342,
+      580,
+      414
+    ],
+    "detail_label": "LIVE READOUTS",
+    "note": "Measured values from the recording|OpenCV 5 on AWS Lambda",
+    "duration": 3.866667
+  },
+  {
+    "kind": "split",
+    "source": "B",
+    "at": 178,
+    "start": 34.86666666666667,
+    "end": 44.93333333333333,
+    "room_crop": [
+      1400,
+      703,
+      490,
+      300
+    ],
+    "duration": 10.066667
+  },
+  {
+    "kind": "split",
+    "source": "C",
+    "at": 79,
+    "start": 44.93333333333333,
+    "end": 54.9,
+    "room_crop": [
+      1400,
+      792,
+      480,
+      248
+    ],
+    "duration": 9.966667
+  },
+  {
+    "kind": "immersive",
+    "source": "C",
+    "at": 19.5,
+    "start": 54.9,
+    "end": 58.93333333333333,
+    "chapter": "03 / SHADER SHOWCASE",
+    "headline": "WAVE TUNNEL",
+    "sub": "2D / recorded scene",
+    "camera": true,
+    "duration": 4.033333
+  },
+  {
+    "kind": "immersive",
+    "source": "A",
+    "at": 124,
+    "start": 58.93333333333333,
+    "end": 63.86666666666667,
+    "chapter": "03 / SHADER SHOWCASE",
+    "headline": "ARMOR SCALES",
+    "sub": "2D / recorded scene",
+    "camera": true,
+    "duration": 4.933333
+  },
+  {
+    "kind": "immersive",
+    "source": "C",
+    "at": 53,
+    "start": 63.86666666666667,
+    "end": 68.9,
+    "chapter": "03 / SHADER SHOWCASE",
+    "headline": "PRISM SHARDS",
+    "sub": "Geometry in motion",
+    "camera": true,
+    "room": true,
+    "duration": 5.033333
+  },
+  {
+    "kind": "immersive",
+    "source": "B",
+    "at": 170,
+    "start": 68.9,
+    "end": 74.9,
+    "chapter": "03 / SHADER SHOWCASE",
+    "headline": "AUDIO TERRAIN 3D",
+    "sub": "The music becomes a world",
+    "camera": true,
+    "room": true,
+    "duration": 6.0
+  },
+  {
+    "kind": "immersive",
+    "source": "C",
+    "at": 14,
+    "start": 74.9,
+    "end": 80.1,
+    "chapter": "03 / SHADER SHOWCASE",
+    "headline": "AUTO SCENE TRANSITION",
+    "sub": "LIGHT CATHEDRAL 3D \u2192 WAVE TUNNEL",
+    "camera": true,
+    "room": true,
+    "duration": 5.2
+  },
+  {
+    "kind": "immersive",
+    "source": "B",
+    "at": 44,
+    "start": 80.1,
+    "end": 88.0,
+    "chapter": "04 / IMMERSION",
+    "headline": "PARTICLE GALAXY 3D",
+    "sub": "A full-screen world from your recording",
+    "duration": 7.9
+  },
+  {
+    "kind": "immersive",
+    "source": "B",
+    "at": 170,
+    "start": 88.0,
+    "end": 93.9,
+    "chapter": "04 / IMMERSION",
+    "headline": "SIGHT + SOUND",
+    "sub": "Camera on \u00b7 music loaded",
+    "camera": true,
+    "room": true,
+    "duration": 5.9
+  },
+  {
+    "kind": "immersive",
+    "source": "C",
+    "at": 14,
+    "start": 93.9,
+    "end": 99.93333333333334,
+    "chapter": "04 / IMMERSION",
+    "headline": "THE WORLD KEEPS MOVING",
+    "camera": true,
+    "room": true,
+    "duration": 6.033333
+  },
+  {
+    "kind": "full",
+    "source": "C",
+    "at": 80,
+    "start": 99.93333333333334,
+    "end": 107.1,
+    "chapter": "05 / PAPAGEDON VISION",
+    "headline": "THE ROOM IS PART OF THE SIGNAL",
+    "sub": "Camera input + motion + density + audio",
+    "highlight": [
+      1402,
+      790,
+      478,
+      263
+    ],
+    "duration": 7.166667
+  },
+  {
+    "kind": "full",
+    "source": "B",
+    "at": 180,
+    "start": 107.1,
+    "end": 113.93333333333334,
+    "chapter": "05 / PAPAGEDON VISION",
+    "headline": "WATCH THE ROOM READ",
+    "sub": "Actual values and scene changes from your demo",
+    "highlight": [
+      1402,
+      702,
+      486,
+      349
+    ],
+    "duration": 6.833333
+  },
+  {
+    "kind": "end",
+    "source": "B",
+    "at": 44,
+    "start": 113.93333333333334,
+    "end": 120.0,
+    "duration": 6.066667
+  }
+]

@@ -30,6 +30,7 @@ const themeById = (id: string | null | undefined): ThemeDef | undefined => catal
 const defaultPack = catalog.packs.find((p) => p.id === "SignaturePack") ?? catalog.packs[0];
 
 type Hud = { s: ExperienceSignals; g: ExperienceGraphOutput };
+type CameraScene = { label: string; detail: string; confidence: number };
 
 function Meter({ label, value }: { label: string; value: number }) {
   return (
@@ -52,6 +53,11 @@ export default function PapagedonApp({ identity }: { identity: IdentityStatus })
 
 function PapagedonStage({ identity }: { identity: IdentityStatus }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const cameraVideoRef = useRef<HTMLVideoElement>(null);
+  const cameraCanvasRef = useRef<HTMLCanvasElement>(null);
+  const cameraStreamRef = useRef<MediaStream | null>(null);
+  const previousCameraFrameRef = useRef<Uint8Array | null>(null);
+  const cameraMetricsRef = useRef({ brightness: 0.5, saturation: 0, warm: 0, motion: 0 });
   const rendererRef = useRef<PapagedonRenderer | null>(null);
   const audioRef = useRef<AudioEngine | null>(null);
   const analyzerRef = useRef(new AudioAnalyzer());
@@ -71,6 +77,10 @@ function PapagedonStage({ identity }: { identity: IdentityStatus }) {
   const [source, setSource] = useState<AudioSourceKind | null>(null);
   const [sourceLabel, setSourceLabel] = useState("No audio yet");
   const [sourceError, setSourceError] = useState<string | null>(null);
+  const [cameraOn, setCameraOn] = useState(false);
+  const [cameraError, setCameraError] = useState<string | null>(null);
+  const [cameraScene, setCameraScene] = useState<CameraScene | null>(null);
+  const [cameraDirector, setCameraDirector] = useState(false);
   const [playing, setPlaying] = useState(false);
   const [devices, setDevices] = useState<InputDevice[]>([]);
   const [deviceId, setDeviceId] = useState<string>("");
@@ -221,6 +231,124 @@ function PapagedonStage({ identity }: { identity: IdentityStatus }) {
     setPlaying(a.playing);
   };
 
+  const stopCamera = useCallback(() => {
+    cameraStreamRef.current?.getTracks().forEach((track) => track.stop());
+    cameraStreamRef.current = null;
+    if (cameraVideoRef.current) cameraVideoRef.current.srcObject = null;
+    previousCameraFrameRef.current = null;
+    cameraMetricsRef.current = { brightness: 0.5, saturation: 0, warm: 0, motion: 0 };
+    setCameraOn(false);
+    setCameraScene(null);
+  }, []);
+
+  useEffect(() => {
+    if (!cameraOn) return;
+    const video = cameraVideoRef.current;
+    const canvas = cameraCanvasRef.current;
+    if (!video || !canvas) return;
+    const ctx = canvas.getContext("2d", { willReadFrequently: true });
+    if (!ctx) return;
+    canvas.width = 160;
+    canvas.height = 90;
+    const sample = () => {
+      if (video.readyState < HTMLMediaElement.HAVE_CURRENT_DATA) return;
+      ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+      const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+      const frame = new Uint8Array(canvas.width * canvas.height);
+      let brightness = 0;
+      let saturation = 0;
+      let warm = 0;
+      let motion = 0;
+      for (let i = 0, p = 0; i < pixels.length; i += 4, p++) {
+        const r = pixels[i] / 255;
+        const g = pixels[i + 1] / 255;
+        const b = pixels[i + 2] / 255;
+        const max = Math.max(r, g, b);
+        const min = Math.min(r, g, b);
+        const luma = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+        brightness += luma;
+        saturation += max === 0 ? 0 : (max - min) / max;
+        warm += r - b;
+        frame[p] = Math.round(luma * 255);
+      }
+      const count = frame.length;
+      brightness /= count;
+      saturation /= count;
+      warm /= count;
+      const previous = previousCameraFrameRef.current;
+      if (previous) for (let i = 0; i < frame.length; i++) motion += Math.abs(frame[i] - previous[i]) / 255;
+      motion /= count;
+      previousCameraFrameRef.current = frame;
+      const metrics = cameraMetricsRef.current;
+      metrics.brightness = metrics.brightness * 0.78 + brightness * 0.22;
+      metrics.saturation = metrics.saturation * 0.78 + saturation * 0.22;
+      metrics.warm = metrics.warm * 0.78 + warm * 0.22;
+      metrics.motion = metrics.motion * 0.78 + motion * 0.22;
+      const smoothDark = metrics.brightness < 0.22;
+      const smoothBright = metrics.brightness > 0.72;
+      const smoothWarm = metrics.warm > 0.08;
+      const smoothCool = metrics.warm < -0.08;
+      const smoothMoving = metrics.motion > 0.075;
+      const label = smoothDark ? "Low light" : smoothMoving ? "Motion scene" : smoothWarm ? "Warm scene" : smoothCool ? "Cool scene" : smoothBright ? "Bright scene" : "Balanced scene";
+      const detail = `${Math.round(metrics.brightness * 100)}% light · ${Math.round(metrics.saturation * 100)}% colour · ${smoothMoving ? "movement detected" : "steady frame"}`;
+      const confidence = Math.min(0.99, Math.max(0.45, 0.55 + Math.abs(metrics.brightness - 0.5) * 0.7 + (smoothMoving ? 0.12 : 0)));
+      setCameraScene({ label, detail, confidence });
+    };
+    sample();
+    const timer = window.setInterval(sample, 350);
+    return () => window.clearInterval(timer);
+  }, [cameraOn]);
+
+  useEffect(() => {
+    if (!cameraDirector || !cameraScene) return;
+    const themeForScene: Record<string, string> = {
+      "Low light": "dark-techno",
+      "Motion scene": "neon-rave",
+      "Warm scene": "badman",
+      "Cool scene": "nebula",
+      "Bright scene": "aurora",
+      "Balanced scene": "industrial",
+    };
+    const next = themeForScene[cameraScene.label];
+    if (next && themeById(next)) setThemeId(next);
+  }, [cameraDirector, cameraScene]);
+
+  const toggleCamera = useCallback(async () => {
+    if (cameraOn) {
+      stopCamera();
+      return;
+    }
+    setCameraError(null);
+    if (!navigator.mediaDevices?.getUserMedia) {
+      setCameraError("Camera access is not supported in this browser.");
+      return;
+    }
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: { ideal: "user" }, width: { ideal: 1280 }, height: { ideal: 720 } },
+        audio: false,
+      });
+      cameraStreamRef.current = stream;
+      const video = cameraVideoRef.current;
+      if (!video) {
+        stream.getTracks().forEach((track) => track.stop());
+        setCameraError("Camera preview could not be initialized.");
+        return;
+      }
+      video.srcObject = stream;
+      await video.play();
+      setCameraOn(true);
+      const track = stream.getVideoTracks()[0];
+      track?.addEventListener("ended", () => {
+        if (cameraStreamRef.current === stream) stopCamera();
+      });
+    } catch (e) {
+      const name = e instanceof DOMException ? e.name : "";
+      setCameraError(name === "NotAllowedError" ? "Camera permission was blocked." : name === "NotFoundError" ? "No camera was found." : "Could not start the camera.");
+      setCameraOn(false);
+    }
+  }, [cameraOn, stopCamera]);
+
   const getClip = useCallback(async () => {
     const a = audioRef.current;
     if (!a?.kind) return null;
@@ -229,7 +357,10 @@ function PapagedonStage({ identity }: { identity: IdentityStatus }) {
     return { blob, name: `papagedon-live-${Date.now()}.webm` };
   }, []);
 
-  useEffect(() => () => void audioRef.current?.close(), []);
+  useEffect(() => () => {
+    cameraStreamRef.current?.getTracks().forEach((track) => track.stop());
+    void audioRef.current?.close();
+  }, []);
 
   // ── Keyboard (mirrors the native player where browsers allow) ──────────────
   useEffect(() => {
@@ -269,6 +400,8 @@ function PapagedonStage({ identity }: { identity: IdentityStatus }) {
       }}
     >
       <canvas ref={canvasRef} className="pgx-stage" />
+      <video ref={cameraVideoRef} className={`pgx-camera-preview ${cameraOn ? "is-on" : ""}`} muted playsInline aria-label="Camera preview" />
+      <canvas ref={cameraCanvasRef} className="hidden" aria-hidden="true" />
       {dragging && <div className="pgx-drop">Drop a track to play it through PAPAGEDON</div>}
 
       <div className="pgx-ui" style={{ opacity: hideUi ? 0 : 1, transition: "opacity .25s" }}>
@@ -291,7 +424,7 @@ function PapagedonStage({ identity }: { identity: IdentityStatus }) {
           <div className="flex w-full flex-col gap-3 md:w-[300px]">
             <section className="pg-panel">
               <div className="pg-label mb-2">Audio input</div>
-              <div className="grid grid-cols-3 gap-1.5">
+              <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-4">
                 <label className={`pg-btn justify-center ${source === "file" ? "pg-btn-on" : ""}`}>
                   File
                   <input type="file" accept="audio/*" className="hidden" onChange={(e) => e.target.files?.[0] && loadFile(e.target.files[0])} />
@@ -301,6 +434,9 @@ function PapagedonStage({ identity }: { identity: IdentityStatus }) {
                 </button>
                 <button className={`pg-btn justify-center ${source === "loopback" ? "pg-btn-on" : ""}`} onClick={startLoopback}>
                   System
+                </button>
+                <button className={`pg-btn justify-center ${cameraOn ? "pg-btn-on" : ""}`} onClick={() => void toggleCamera()}>
+                  {cameraOn ? "Camera on" : "Camera"}
                 </button>
               </div>
               {source === "input" && devices.length > 1 && (
@@ -318,6 +454,21 @@ function PapagedonStage({ identity }: { identity: IdentityStatus }) {
               </div>
               {!source && <p className="mt-1 text-[11px] text-subtle">Pick a file (or drop one anywhere), use the mic or an audio interface, or share a tab / system audio.</p>}
               {sourceError && <p className="mt-1 text-[11px] text-red-300">{sourceError}</p>}
+              {cameraError && <p className="mt-1 text-[11px] text-red-300">{cameraError}</p>}
+              {cameraOn && <p className="mt-1 text-[11px] text-accent-soft">Camera active · preview pinned to the stage</p>}
+              {cameraScene && (
+                <div className="mt-2 rounded-md border border-line bg-black/20 p-2">
+                  <div className="flex items-center justify-between gap-2 text-[11px]">
+                    <span className="font-mono uppercase tracking-widest text-muted">Scene read</span>
+                    <span className="text-accent-soft">{Math.round(cameraScene.confidence * 100)}%</span>
+                  </div>
+                  <div className="mt-1 font-heading text-[15px]">{cameraScene.label}</div>
+                  <div className="text-[10px] text-subtle">{cameraScene.detail}</div>
+                  <button className={`pg-btn mt-2 w-full justify-center ${cameraDirector ? "pg-btn-on" : ""}`} onClick={() => setCameraDirector((value) => !value)}>
+                    {cameraDirector ? "Auto visual response on" : "Enable auto visual response"}
+                  </button>
+                </div>
+              )}
             </section>
 
             <section className="pg-panel">

@@ -53,12 +53,21 @@ export default function PortalHome() {
       <p className="portal-footer">© 2026 DADDY MUPHASA <span>•</span> EDEN 2077</p>
     </main>
     <section id="app" className="portal-app">
-      <Link href="/app" className="portal-app-card">
-        <p>03 / UWA 🌐</p>
-        <h1>APP</h1>
-        <span>Enter the world <b>→</b></span>
-        <em>PAPAGEDON turns music into a world you can walk into.</em>
-      </Link>
+      <div className="portal-app-inner">
+        <Link href="/app" className="portal-app-card">
+          <p>03 / UWA 🌐</p>
+          <h1>APP</h1>
+          <span>Enter the world <b>→</b></span>
+          <em>PAPAGEDON turns music into a world you can walk into.</em>
+        </Link>
+        <a
+          href="https://github.com/Daddymuphasa/PAPAGEDON-CORE-/releases/latest/download/PAPAGEDON.Setup.0.1.0.exe"
+          download
+          className="portal-app-download"
+        >
+          INSTALL DESKTOP APP · WINDOWS (v0.1.0) <b>↓</b>
+        </a>
+      </div>
     </section>
     </div>
   );
